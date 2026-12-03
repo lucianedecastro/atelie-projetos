@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode, type FormEvent } from 'react'
+import { lerNumero } from '../lib/util'
 
 export function Modal({ titulo, onClose, children }: { titulo: string; onClose: () => void; children: ReactNode }) {
   useEffect(() => {
@@ -35,14 +36,19 @@ export function Formulario({ campos, inicial = {}, onSalvar, onExcluir, rotuloSa
   })))
   const [enviando, setEnviando] = useState(false)
   const [confirmar, setConfirmar] = useState(false)
+  const [erro, setErro] = useState<string | null>(null)
   async function enviar(e: FormEvent) {
-    e.preventDefault(); setEnviando(true)
+    e.preventDefault(); setErro(null)
     const out: Vals = {}
     for (const c of campos) {
       const s = v[c.nome].trim()
+      if (c.tipo === 'number' && s !== '' && !Number.isFinite(lerNumero(s))) {
+        setErro(`"${c.rotulo}" precisa ser um número, por exemplo 32.750,00`); return
+      }
       out[c.nome] = c.tipo === 'lista' ? s.split('\n').map(x => x.trim()).filter(Boolean)
-        : s === '' ? null : c.tipo === 'number' ? Number(s.replace(',', '.')) : s
+        : s === '' ? null : c.tipo === 'number' ? lerNumero(s) : s
     }
+    setEnviando(true)
     try { await onSalvar(out) } finally { setEnviando(false) }
   }
   return (
@@ -67,6 +73,7 @@ export function Formulario({ campos, inicial = {}, onSalvar, onExcluir, rotuloSa
           )
         })}
       </div>
+      {erro && <p className="aviso crit" role="alert">{erro}</p>}
       <div className="form-acoes">
         {onExcluir && (confirmar
           ? <span className="confirma">Excluir mesmo? <button type="button" className="btn perigo" onClick={() => onExcluir()}>Sim, excluir</button>
