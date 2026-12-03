@@ -30,6 +30,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .btn.perigo{background:var(--crit);color:var(--surface)}
 .perigo-texto{color:var(--crit)!important}
 .btn-icone{background:none;border:0;font-size:24px;line-height:1;cursor:pointer;color:var(--muted)}
+.voltar{background:none;border:0;padding:0;color:var(--muted);cursor:pointer;font-size:14px;justify-self:start}
+.voltar:hover{color:var(--accent)}
 .link{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-align:left}
 .link.forte{font-weight:600;color:var(--ink)}
 .centro{min-height:100vh;display:grid;place-items:center;padding:16px}

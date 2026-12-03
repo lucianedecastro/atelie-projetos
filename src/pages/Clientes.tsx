@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useData } from '../lib/data'
 import { TIPO_CLIENTE, reais } from '../lib/util'
-import { Modal, Vazio } from '../components/ui'
+import { Modal, Vazio, Voltar } from '../components/ui'
 import { FormCliente } from '../components/forms'
 
 export default function Clientes() {
@@ -12,6 +12,7 @@ export default function Clientes() {
   const lista = db.clientes.filter(c => arquivados || c.status === 'ativo').sort((a, b) => a.nome.localeCompare(b.nome))
   return (
     <div className="pagina">
+      <Voltar />
       <div className="topo"><h1>Clientes</h1>
         <div className="acoes">
           <label className="check"><input type="checkbox" checked={arquivados} onChange={e => setArquivados(e.target.checked)} /> Mostrar arquivados</label>

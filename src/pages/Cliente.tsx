@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useData } from '../lib/data'
 import { STATUS_PROJETO, TIPO_CLIENTE, dataCurta, reais } from '../lib/util'
-import { Modal, Ponto, Selo, Vazio } from '../components/ui'
+import { Modal, Ponto, Selo, Vazio, Voltar } from '../components/ui'
 import { FormCliente, FormContato, FormProjeto } from '../components/forms'
 import type { Contato } from '../lib/types'
 
@@ -17,6 +17,7 @@ export default function ClientePage() {
   const total = db.parcelas.filter(x => projetos.some(p => p.id === x.projeto_id) && x.recebido_em).reduce((s, x) => s + Number(x.valor_recebido ?? x.valor), 0)
   return (
     <div className="pagina">
+      <Voltar para="/clientes" rotulo="Clientes" />
       <div className="topo">
         <div><span className="sobre">{TIPO_CLIENTE[c.tipo]}</span><h1>{c.nome}</h1></div>
         <div className="acoes"><button className="btn leve" onClick={() => setModal({ k: 'editar' })}>Editar</button>

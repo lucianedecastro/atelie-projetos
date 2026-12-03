@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useData } from '../lib/data'
 import { STATUS_ENTREGA, dataCurta, hoje } from '../lib/util'
-import { Modal, Ponto } from '../components/ui'
+import { Modal, Ponto, Voltar } from '../components/ui'
 import { FormEntrega } from '../components/forms'
 import type { Entrega } from '../lib/types'
 
@@ -16,6 +16,7 @@ export default function Entregas() {
     .sort((a, b) => (a.prazo ?? '9999').localeCompare(b.prazo ?? '9999'))
   return (
     <div className="pagina">
+      <Voltar />
       <div className="topo"><h1>Entregas</h1>
         <select aria-label="Filtrar por tipo" value={tipo} onChange={e => setTipo(e.target.value)}>
           <option value="">Todos os tipos</option>{db.tipos_entrega.map(t => <option key={t.id} value={t.id}>{t.nome}</option>)}</select></div>
