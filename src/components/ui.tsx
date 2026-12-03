@@ -29,6 +29,8 @@ export function Formulario({ campos, inicial = {}, onSalvar, onExcluir, rotuloSa
 }) {
   const [v, setV] = useState<Record<string, string>>(() => Object.fromEntries(campos.map(c => {
     const x = inicial[c.nome]
+    // Select obrigatório sem valor inicial: o navegador mostra a 1ª opção, então o estado precisa refletir isso
+    if ((x == null || x === '') && c.tipo === 'select' && c.obrigatorio && c.opcoes?.length) return [c.nome, c.opcoes[0].value]
     return [c.nome, Array.isArray(x) ? x.join('\n') : x == null ? '' : String(x).slice(0, c.tipo === 'time' ? 5 : undefined)]
   })))
   const [enviando, setEnviando] = useState(false)
