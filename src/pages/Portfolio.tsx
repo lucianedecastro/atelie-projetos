@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useData } from '../lib/data'
-import { Modal } from '../components/ui'
+import { Modal, Voltar } from '../components/ui'
 import { FormTipo } from '../components/forms'
 import type { TipoEntrega } from '../lib/types'
 
@@ -9,6 +9,7 @@ export default function Portfolio() {
   const [m, setM] = useState<{ x?: TipoEntrega } | null>(null)
   return (
     <div className="pagina">
+      <Voltar />
       <div className="topo"><div><h1>Portfólio</h1><span className="muted">Tipos de entrega e as etapas que cada um sugere ao criar um projeto.</span></div>
         <button className="btn" onClick={() => setM({})}>+ Tipo</button></div>
       <div className="cartoes">

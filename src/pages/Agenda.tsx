@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useData } from '../lib/data'
 import { dataLonga, hoje, isoLocal, montarAgenda } from '../lib/util'
-import { Modal, Vazio } from '../components/ui'
+import { Modal, Vazio, Voltar } from '../components/ui'
 import { FormEvento } from '../components/forms'
 import type { Evento } from '../lib/types'
 
@@ -27,6 +27,7 @@ export default function Agenda() {
 
   return (
     <div className="pagina">
+      <Voltar />
       <div className="topo">
         <h1>Agenda</h1>
         <div className="acoes">

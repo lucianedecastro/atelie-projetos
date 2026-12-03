@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useData } from '../lib/data'
 import { dataCurta, hoje, horasFmt, reais, resumoProjeto } from '../lib/util'
-import { Modal, Ponto, Vazio } from '../components/ui'
+import { Modal, Ponto, Vazio, Voltar } from '../components/ui'
 import { FormHoras } from '../components/forms'
 import type { RegistroHoras } from '../lib/types'
 
@@ -45,6 +45,7 @@ export default function Horas() {
 
   return (
     <div className="pagina">
+      <Voltar />
       <div className="topo"><h1>Horas</h1><button className="btn" onClick={() => setM({})}>+ Lançar horas</button></div>
       <section className="painel cronometro">
         <h2>Cronômetro</h2>

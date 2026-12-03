@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useData } from '../lib/data'
 import { reais, situacaoParcela } from '../lib/util'
-import { Modal, Vazio } from '../components/ui'
+import { Modal, Vazio, Voltar } from '../components/ui'
 import { FormParcela } from '../components/forms'
 import { TabelaParcelas } from './Projeto'
 import type { Parcela } from '../lib/types'
@@ -35,6 +35,7 @@ export default function Financeiro() {
 
   return (
     <div className="pagina">
+      <Voltar />
       <div className="topo"><h1>Financeiro</h1>
         <div className="acoes">
           <select aria-label="Ano" value={ano} onChange={e => setAno(Number(e.target.value))}>

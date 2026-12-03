@@ -1,5 +1,15 @@
-import { useEffect, useState, type ReactNode, type FormEvent } from 'react'
+import { createContext, useContext, useEffect, useState, type ReactNode, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { lerNumero } from '../lib/util'
+
+const FecharModal = createContext<(() => void) | null>(null)
+
+/** Botão de voltar: volta para a tela anterior; se não houver, vai para `para`. */
+export function Voltar({ para = '/', rotulo = 'Voltar' }: { para?: string; rotulo?: string }) {
+  const nav = useNavigate()
+  const temHistorico = typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0
+  return <button type="button" className="voltar" onClick={() => temHistorico ? nav(-1) : nav(para)}>‹ {rotulo}</button>
+}
 
 export function Modal({ titulo, onClose, children }: { titulo: string; onClose: () => void; children: ReactNode }) {
   useEffect(() => {
@@ -10,7 +20,7 @@ export function Modal({ titulo, onClose, children }: { titulo: string; onClose: 
     <div className="modal-fundo" onMouseDown={e => e.target === e.currentTarget && onClose()}>
       <div className="modal" role="dialog" aria-modal="true" aria-label={titulo}>
         <div className="modal-topo"><h2>{titulo}</h2><button className="btn-icone" onClick={onClose} aria-label="Fechar">×</button></div>
-        {children}
+        <FecharModal.Provider value={onClose}>{children}</FecharModal.Provider>
       </div>
     </div>
   )
@@ -37,6 +47,7 @@ export function Formulario({ campos, inicial = {}, onSalvar, onExcluir, rotuloSa
   const [enviando, setEnviando] = useState(false)
   const [confirmar, setConfirmar] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
+  const cancelar = useContext(FecharModal)
   async function enviar(e: FormEvent) {
     e.preventDefault(); setErro(null)
     const out: Vals = {}
@@ -79,7 +90,10 @@ export function Formulario({ campos, inicial = {}, onSalvar, onExcluir, rotuloSa
           ? <span className="confirma">Excluir mesmo? <button type="button" className="btn perigo" onClick={() => onExcluir()}>Sim, excluir</button>
               <button type="button" className="btn leve" onClick={() => setConfirmar(false)}>Não</button></span>
           : <button type="button" className="btn leve perigo-texto" onClick={() => setConfirmar(true)}>Excluir</button>)}
-        <button className="btn" disabled={enviando}>{enviando ? 'Salvando…' : rotuloSalvar}</button>
+        <span className="acoes">
+          {cancelar && <button type="button" className="btn leve" onClick={cancelar}>Cancelar</button>}
+          <button className="btn" disabled={enviando}>{enviando ? 'Salvando…' : rotuloSalvar}</button>
+        </span>
       </div>
     </form>
   )

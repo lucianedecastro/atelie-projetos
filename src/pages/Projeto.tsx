@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useData } from '../lib/data'
 import { PRIORIDADE, STATUS_ENTREGA, STATUS_ETAPA, STATUS_PROJETO, TIPO_ANEXO, TIPO_EVENTO, dataCurta, dataLonga, hoje, horasFmt, progressoProjeto, reais, resumoProjeto, situacaoParcela } from '../lib/util'
-import { Barra, Modal, Ponto, Selo, Vazio } from '../components/ui'
+import { Barra, Modal, Ponto, Selo, Vazio, Voltar } from '../components/ui'
 import { FormAnexo, FormEntrega, FormEtapa, FormEvento, FormHoras, FormParcela, FormProjeto } from '../components/forms'
 import type { Anexo, Entrega, Etapa, Evento, Parcela, RegistroHoras } from '../lib/types'
 
@@ -43,6 +43,7 @@ export default function ProjetoPage() {
 
   return (
     <div className="pagina">
+      <Voltar para={`/clientes/${p.cliente_id}`} rotulo={cli?.nome ?? 'Cliente'} />
       <div className="topo">
         <div>
           <span className="sobre"><Link to={`/clientes/${cli?.id}`}>{cli?.nome}</Link>{tipo && <> · <Ponto cor={tipo.cor} />{tipo.nome}</>}</span>
