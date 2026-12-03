@@ -2,7 +2,7 @@
 
 Sistema pessoal para controlar clientes, projetos, etapas, entregas, agenda, notas fiscais, recebimentos e horas trabalhadas. Funciona no computador e no celular (dá para instalar como ícone na tela inicial).
 
-Tudo roda em planos **gratuitos**: Supabase (banco de dados e login) e Cloudflare Pages (hospedagem). Nenhum cartão de crédito é necessário.
+Tudo roda em planos **gratuitos**: Supabase (banco de dados e login) e Cloudflare Workers (hospedagem de arquivos estáticos). Nenhum cartão de crédito é necessário.
 
 ## O que tem
 
@@ -25,14 +25,15 @@ Tudo roda em planos **gratuitos**: Supabase (banco de dados e login) e Cloudflar
 
 > No plano grátis o Supabase pausa o projeto depois de cerca de uma semana sem nenhum acesso. Usando o app no dia a dia isso não acontece; se acontecer, é só entrar no painel do Supabase e clicar em **Restore**.
 
-### 2. Hospedagem no Cloudflare Pages (grátis)
+### 2. Hospedagem no Cloudflare (grátis)
 
-1. Crie uma conta em [dash.cloudflare.com](https://dash.cloudflare.com) e vá em **Workers & Pages › Create › Pages › Connect to Git**.
-2. Escolha este repositório (`atelie-projetos`).
+1. Crie uma conta em [dash.cloudflare.com](https://dash.cloudflare.com).
+2. Vá em **Compute › Workers & Pages › Create application › From Git repository › Connect GitHub** e escolha este repositório (`atelie-projetos`).
 3. Configure:
-   - Framework preset: **Vite** (ou Build command `npm run build` e Build output directory `dist`)
-   - Em **Environment variables**, adicione `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` com os valores do passo 1.3.
-4. Clique em **Save and Deploy**. O endereço fica algo como `atelie-projetos.pages.dev`.
+   - Build command: `npm run build`
+   - Deploy command: `npx wrangler deploy` (o arquivo `wrangler.jsonc` já diz o que publicar)
+   - Em **Advanced settings › Build variables**, adicione `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` com os valores do passo 1.3 (a chave pode ser a *publishable* `sb_publishable_…` ou a *anon*).
+4. Clique em **Deploy**. O endereço fica algo como `atelie-projetos.<sua-conta>.workers.dev`.
 
 ### 3. Criar sua conta e fechar a porta
 
