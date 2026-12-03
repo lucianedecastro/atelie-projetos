@@ -24,6 +24,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .muted{color:var(--muted)} .pequeno{font-size:13px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:var(--on-accent);border:0;border-radius:6px;padding:8px 14px;font-weight:500;cursor:pointer;text-decoration:none;white-space:nowrap}
+.pagina > .btn{justify-self:start}
 .btn:disabled{opacity:.55;cursor:default}
 .btn.leve{background:transparent;color:var(--accent);border:1px solid var(--line)}
 .btn.perigo{background:var(--crit);color:var(--surface)}
