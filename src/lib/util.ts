@@ -110,3 +110,11 @@ export const TIPOS_PADRAO = [
   { nome: 'Palestras e bate-papos', cor: '#a1447a', etapas_sugeridas: ['Participação'] },
   { nome: 'Formação, cursos e oficinas', cor: '#3d5fa8', etapas_sugeridas: ['Construção do material e conteúdo', 'Aplicação'] },
 ]
+
+/** Lê números no formato brasileiro: "32.750,00", "32750,5", "1.500", "R$ 2.000" e também "32750.50". */
+export function lerNumero(texto: string): number {
+  let s = texto.replace(/R\$|\s/g, '')
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.')
+  else if ((s.match(/\./g) ?? []).length > 1 || /^\d{1,3}\.\d{3}$/.test(s)) s = s.replace(/\./g, '')
+  return s === '' ? NaN : Number(s)
+}
