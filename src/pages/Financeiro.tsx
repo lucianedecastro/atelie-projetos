@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useData } from '../lib/data'
 import { reais, situacaoParcela } from '../lib/util'
 import { Modal, Vazio, Voltar } from '../components/ui'
@@ -40,6 +41,7 @@ export default function Financeiro() {
         <div className="acoes">
           <select aria-label="Ano" value={ano} onChange={e => setAno(Number(e.target.value))}>
             {[ano - 2, ano - 1, ano, ano + 1].map(a => <option key={a}>{a}</option>)}</select>
+          <Link className="btn leve" to="/importar-nfs">Importar NFs (PDF)</Link>
           <button className="btn" onClick={() => setM({})}>+ Parcela</button></div></div>
       <div className="kpis">
         <div className="kpi"><b>{reais(recebidoAno)}</b><span>recebido em {ano}</span></div>
