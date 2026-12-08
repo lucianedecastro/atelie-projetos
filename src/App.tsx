@@ -13,6 +13,7 @@ import Entregas from './pages/Entregas'
 import Financeiro from './pages/Financeiro'
 import Horas from './pages/Horas'
 import Portfolio from './pages/Portfolio'
+import ImportarNfs from './pages/ImportarNfs'
 
 export default function App() {
   const [sessao, setSessao] = useState<Session | null | undefined>(undefined)
@@ -57,6 +58,7 @@ function Casca() {
             <Route path="/agenda" element={<Agenda />} />
             <Route path="/entregas" element={<Entregas />} />
             <Route path="/financeiro" element={<Financeiro />} />
+            <Route path="/importar-nfs" element={<ImportarNfs />} />
             <Route path="/horas" element={<Horas />} />
             <Route path="/clientes" element={<Clientes />} />
             <Route path="/clientes/:id" element={<ClientePage />} />

@@ -12,6 +12,7 @@ Tudo roda em planos **gratuitos**: Supabase (banco de dados e login) e Cloudflar
 - **Projeto**: etapas e entregas, financeiro (parcelas com NF e recebimento), horas, agenda, links de arquivos e notas.
 - **Entregas**: quadro por status, de todos os projetos.
 - **Financeiro**: recebido e previsto mês a mês, NFs a emitir, pagamentos atrasados, recebido por tipo de trabalho.
+- **Importar NFs**: no Financeiro, escolha os PDFs das notas emitidas pela Prefeitura de São Paulo. O app lê os arquivos no próprio navegador, mostra uma prévia e cria clientes, projetos e parcelas na conta de quem está logada. Notas canceladas e já importadas ficam de fora.
 - **Horas**: lançamento rápido, cronômetro e valor por hora de cada projeto e de cada tipo de trabalho.
 - **Portfólio**: tipos de entrega e as etapas que cada um sugere ao criar um projeto. Já vem com Pesquisa, Curadoria, Produção de conteúdo para publicações, Desenvolvimento de sites, Palestras e bate-papos, e Formação, cursos e oficinas.
 

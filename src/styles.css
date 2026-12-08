@@ -39,6 +39,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .cartao-login label{display:grid;gap:4px;font-size:13px}
 .aviso{background:var(--warn-soft);color:var(--warn);padding:10px 12px;border-radius:6px;font-size:14px}
 .aviso.crit{background:var(--crit-soft);color:var(--crit)}
+.aviso.ok{background:var(--ok-soft);color:var(--ok)}
+.aviso a{color:inherit;font-weight:600}
 
 /* casca */
 .app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
