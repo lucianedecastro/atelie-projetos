@@ -83,7 +83,7 @@ function lerBloco(b: string): NotaFiscal | null {
 /* ---------- Modelo nacional (DANFSe, usado por Florianópolis e outras cidades) ---------- */
 
 export function lerNotasNacional(texto: string): NotaFiscal[] {
-  return texto.split(/Documento Auxiliar da NFS-e/i).slice(1).map(lerBlocoNacional).filter((n): n is NotaFiscal => n !== null)
+  return texto.split(/(?<!(?:CANCELADA|SUBSTITU[ÍI]DA)\n)(?=^(?:(?:CANCELADA|SUBSTITU[ÍI]DA)\n)?DANFSe v\d)/m).filter(b => /Documento Auxiliar da NFS-e/i.test(b)).map(lerBlocoNacional).filter((n): n is NotaFiscal => n !== null)
 }
 
 /** Valor da linha logo abaixo de um rótulo. */
@@ -95,11 +95,13 @@ function abaixo(ls: string[], rotulo: RegExp): string | null {
 
 function lerParteNacional(sec: string) {
   const ls = linhas(sec)
+  if (/N[ÃA]O IDENTIFICADO/i.test(ls[0] ?? '')) return null
   const documento = sec.match(DOC)?.[1]
   if (!documento) return null
-  const mun = abaixo(ls, /^Munic[íi]pio \/ Sigla UF/)?.split('/').map(x => x.trim()) ?? []
-  return { nome: abaixo(ls, /^Nome \/ Nome Empresarial/) ?? '', documento, cidade: mun[0] || null, uf: mun[1] || null,
-    email: abaixo(ls, /^E-mail/)?.toLowerCase() ?? null }
+  // v2: "Florianópolis / SC"; v1: "Florianópolis - SC"
+  const mun = abaixo(ls, /^Munic[íi]pio( \/ Sigla UF)?$/i)?.split(/\s[/-]\s/).map(x => x.trim()) ?? []
+  return { nome: abaixo(ls, /^Nome \/ Nome Empresarial/i) ?? '', documento, cidade: mun[0] || null, uf: mun[1] || null,
+    email: abaixo(ls, /^E-mail/i)?.toLowerCase() ?? null }
 }
 
 function lerBlocoNacional(b: string): NotaFiscal | null {
@@ -108,8 +110,12 @@ function lerBlocoNacional(b: string): NotaFiscal | null {
   const data = abaixo(ls, /^DATA E HORA DA EMISS[ÃA]O DA NFS-e/i)?.match(/(\d{2})\/(\d{2})\/(\d{4})/)
   const valor = entre(b, /VALOR TOTAL DA NFS-e/i, /VALOR L[ÍI]QUIDO/i).match(/R\$\s*([\d.,]+)/)?.[1]
   if (!numero || !data || !valor) return null
-  const prest = lerParteNacional(entre(b, /PRESTADOR \/ FORNECEDOR/i, /TOMADOR \/ ADQUIRENTE/i))
-  const tom = lerParteNacional(entre(b, /TOMADOR \/ ADQUIRENTE/i, /DESTINAT[ÁA]RIO|INTERMEDI[ÁA]RIO|SERVI[ÇC]O PRESTADO/i))
+  // Partes: o modelo v2 usa "PRESTADOR / FORNECEDOR" e "TOMADOR / ADQUIRENTE"; o v1, "EMITENTE" e "TOMADOR DO SERVIÇO"
+  const prest = lerParteNacional(entre(b, /PRESTADOR \/ FORNECEDOR|EMITENTE DA NFS-e/i, /TOMADOR/i))
+  const fimTomador = /DESTINAT[ÁA]RIO|INTERMEDI[ÁA]RIO|SERVI[ÇC]O PRESTADO/i
+  // Quando o tomador não foi identificado, quem contratou aparece como intermediário
+  const tom = lerParteNacional('TOMADOR' + entre(b, /TOMADOR/i, fimTomador))
+    ?? lerParteNacional(entre(b, /INTERMEDI[ÁA]RIO D[OA] (SERVI[ÇC]O|OPERA[ÇC][ÃA]O)/i, /SERVI[ÇC]O PRESTADO|DESTINAT[ÁA]RIO/i))
   if (!tom) return null
   const situacao = abaixo(ls, /^SITUA[ÇC][ÃA]O DA NFS-e/i) ?? ''
   const cod = entre(b, /SERVI[ÇC]O PRESTADO/i, /Descri[çc][ãa]o do Servi[çc]o/i)
@@ -117,11 +123,11 @@ function lerBlocoNacional(b: string): NotaFiscal | null {
     numero: String(Number(numero.replace(/\D/g, ''))),
     emissao: `${data[3]}-${data[2]}-${data[1]}`,
     valor: Number(valor.replace(/\./g, '').replace(',', '.')),
-    cancelada: /cancelad|substitu/i.test(situacao),
+    cancelada: /cancelad|substitu/i.test(situacao) || ls.some(l => /^(NFS-e )?(CANCELADA|SUBSTITU[ÍI]DA)$/i.test(l)),
     prestador: { nome: prest?.nome ?? '', documento: prest?.documento ?? '' },
     tomador: tom,
     discriminacao: entre(b, /Descri[çc][ãa]o do Servi[çc]o/i, /TRIBUTA[ÇC][ÃA]O MUNICIPAL/i).replace(/\s+/g, ' ').trim(),
-    codigoServico: linhas(cod).find(l => /^\d{2}\.\d{2}/.test(l)) ?? null,
+    codigoServico: linhas(cod).find(l => /\d{2}\.\d{2}\.\d{2}/.test(l)) ?? null,
     modelo: 'nacional',
   }
 }
@@ -173,7 +179,7 @@ export function tipoSugerido(desc: string): string | null {
 
 /** Título curto do projeto: a descrição sem dados bancários, parcelas e contrato. */
 export function tituloProjeto(desc: string): string {
-  let t = (desc || '').split(/\s*(Dados Banc|Banco:|Banco do Brasil|Ag[eê]ncia|Inscri[cç][aã]o Municipal|Contrato:? ?n?[ºo]?|Conforme contrato|Chave pix|PIX:)/i)[0]
+  let t = (desc || '').split(/\s*(Dados Banc|Banco:|Banco do Brasil|Ag[eê]ncia|Inscri[cç][aã]o Municipal|Contrato:? ?n?[ºo]?|Conforme contrato|Chave pix|PIX:|Empresa Optante)/i)[0]
   t = t.replace(/\s*-?\s*\d*ª?\s*PARCELA\b.*$/i, '').replace(/^[\s.\-–"]+|[\s.\-–]+$/g, '')
   if (!t) return 'Serviço'
   if (t === t.toUpperCase()) t = t.toLowerCase()
