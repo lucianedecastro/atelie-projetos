@@ -13,10 +13,15 @@ export interface NotaFiscal {
   tomador: { nome: string; documento: string; cidade: string | null; uf: string | null; email: string | null }
   discriminacao: string
   codigoServico: string | null
-  modelo: 'sao-paulo'
+  modelo: 'sao-paulo' | 'nacional'
 }
 
 const DOC = /(\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}|\d{3}\.\d{3}\.\d{3}-\d{2})/
+
+/** Lê as notas de um PDF em qualquer modelo conhecido. */
+export function lerNotas(texto: string): NotaFiscal[] {
+  return /DANFSe|Documento Auxiliar da NFS-e/i.test(texto) ? lerNotasNacional(texto) : lerNotasSaoPaulo(texto)
+}
 
 /** Separa o texto de um PDF em notas e lê cada uma. Ignora capas e páginas sem nota. */
 export function lerNotasSaoPaulo(texto: string): NotaFiscal[] {
@@ -72,6 +77,52 @@ function lerBloco(b: string): NotaFiscal | null {
     discriminacao: disc,
     codigoServico: cod,
     modelo: 'sao-paulo',
+  }
+}
+
+/* ---------- Modelo nacional (DANFSe, usado por Florianópolis e outras cidades) ---------- */
+
+export function lerNotasNacional(texto: string): NotaFiscal[] {
+  return texto.split(/Documento Auxiliar da NFS-e/i).slice(1).map(lerBlocoNacional).filter((n): n is NotaFiscal => n !== null)
+}
+
+/** Valor da linha logo abaixo de um rótulo. */
+function abaixo(ls: string[], rotulo: RegExp): string | null {
+  const i = ls.findIndex(l => rotulo.test(l))
+  const v = i >= 0 ? ls[i + 1] : undefined
+  return v && v !== '-' ? v : null
+}
+
+function lerParteNacional(sec: string) {
+  const ls = linhas(sec)
+  const documento = sec.match(DOC)?.[1]
+  if (!documento) return null
+  const mun = abaixo(ls, /^Munic[íi]pio \/ Sigla UF/)?.split('/').map(x => x.trim()) ?? []
+  return { nome: abaixo(ls, /^Nome \/ Nome Empresarial/) ?? '', documento, cidade: mun[0] || null, uf: mun[1] || null,
+    email: abaixo(ls, /^E-mail/)?.toLowerCase() ?? null }
+}
+
+function lerBlocoNacional(b: string): NotaFiscal | null {
+  const ls = linhas(b)
+  const numero = abaixo(ls, /^N[ÚU]MERO DA NFS-e/i)
+  const data = abaixo(ls, /^DATA E HORA DA EMISS[ÃA]O DA NFS-e/i)?.match(/(\d{2})\/(\d{2})\/(\d{4})/)
+  const valor = entre(b, /VALOR TOTAL DA NFS-e/i, /VALOR L[ÍI]QUIDO/i).match(/R\$\s*([\d.,]+)/)?.[1]
+  if (!numero || !data || !valor) return null
+  const prest = lerParteNacional(entre(b, /PRESTADOR \/ FORNECEDOR/i, /TOMADOR \/ ADQUIRENTE/i))
+  const tom = lerParteNacional(entre(b, /TOMADOR \/ ADQUIRENTE/i, /DESTINAT[ÁA]RIO|INTERMEDI[ÁA]RIO|SERVI[ÇC]O PRESTADO/i))
+  if (!tom) return null
+  const situacao = abaixo(ls, /^SITUA[ÇC][ÃA]O DA NFS-e/i) ?? ''
+  const cod = entre(b, /SERVI[ÇC]O PRESTADO/i, /Descri[çc][ãa]o do Servi[çc]o/i)
+  return {
+    numero: String(Number(numero.replace(/\D/g, ''))),
+    emissao: `${data[3]}-${data[2]}-${data[1]}`,
+    valor: Number(valor.replace(/\./g, '').replace(',', '.')),
+    cancelada: /cancelad|substitu/i.test(situacao),
+    prestador: { nome: prest?.nome ?? '', documento: prest?.documento ?? '' },
+    tomador: tom,
+    discriminacao: entre(b, /Descri[çc][ãa]o do Servi[çc]o/i, /TRIBUTA[ÇC][ÃA]O MUNICIPAL/i).replace(/\s+/g, ' ').trim(),
+    codigoServico: linhas(cod).find(l => /^\d{2}\.\d{2}/.test(l)) ?? null,
+    modelo: 'nacional',
   }
 }
 

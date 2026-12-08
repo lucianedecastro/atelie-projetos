@@ -61,13 +61,13 @@ export default function ImportarNfs() {
         <Link to="/financeiro">Ver o Financeiro</Link></div>}
 
       <section className="painel">
-        <p>Escolha os PDFs das notas emitidas pela <b>Prefeitura de São Paulo</b>: o Talão Fiscal Eletrônico ou notas soltas. Pode escolher vários arquivos de uma vez.</p>
+        <p>Escolha os PDFs das suas notas fiscais de serviço. O Ateliê lê dois modelos: o da <b>Prefeitura de São Paulo</b> (Talão Fiscal Eletrônico ou notas soltas) e o <b>modelo nacional</b> (DANFSe), usado por Florianópolis e muitas outras cidades. Pode escolher vários arquivos de uma vez, e misturar os dois modelos.</p>
         <p className="muted">A leitura acontece aqui no seu navegador: os arquivos não são enviados para lugar nenhum. Nada é gravado antes de você conferir e confirmar.</p>
         <label className="btn" style={{ width: 'fit-content' }}>{lidas.length ? '+ Mais arquivos' : 'Escolher PDFs'}
           <input type="file" accept="application/pdf,.pdf" multiple hidden disabled={!!lendo || gravando}
             onChange={e => { escolher(e.target.files); e.target.value = '' }} /></label>
         {lendo && <p className="muted">Lendo {lendo}…</p>}
-        {semNotas.length > 0 && <p className="aviso">Não encontrei notas em: {semNotas.join(', ')}. Hoje o Ateliê lê só o modelo da Prefeitura de São Paulo.</p>}
+        {semNotas.length > 0 && <p className="aviso">Não encontrei notas em: {semNotas.join(', ')}. Hoje o Ateliê lê o modelo da Prefeitura de São Paulo e o modelo nacional (DANFSe).</p>}
       </section>
 
       {lidas.length > 0 && <>

@@ -1,7 +1,7 @@
 /** Planeja e grava a importação de NFs na conta de quem está logada. */
 import { supabase } from './supabase'
 import type { Banco } from './types'
-import { lerNotasSaoPaulo, nomeCliente, normalizar, tipoCliente, tipoSugerido, tituloProjeto, type NotaFiscal } from './nfse'
+import { lerNotas, nomeCliente, normalizar, tipoCliente, tipoSugerido, tituloProjeto, type NotaFiscal } from './nfse'
 import { somaDias, hoje } from './util'
 
 export type SituacaoNota = 'nova' | 'cancelada' | 'ja_existe' | 'repetida' | 'teste'
@@ -27,7 +27,7 @@ export async function textoDoPdf(arquivo: File): Promise<string> {
 }
 
 export function lerArquivo(texto: string, arquivo: string): NotaLida[] {
-  return lerNotasSaoPaulo(texto).map(nota => ({ nota, arquivo, situacao: 'nova' as SituacaoNota }))
+  return lerNotas(texto).map(nota => ({ nota, arquivo, situacao: 'nova' as SituacaoNota }))
 }
 
 /** Marca canceladas, notas de teste, repetidas no envio e as que já estão no Ateliê. */
